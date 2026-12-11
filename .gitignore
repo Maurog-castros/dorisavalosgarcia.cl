@@ -1,0 +1,10 @@
+/doris-private/
+.env
+.env.*
+password.hash
+catalog.json
+catalog.lock
+*.key
+*.pem
+__pycache__/
+*.zip

@@ -1,0 +1,38 @@
+name: Publicar sitio por FTPS
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: doris-produccion
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Validar archivos
+        run: |
+          set -euo pipefail
+          for f in public/*.php; do php -l "$f"; done
+          python3 -m py_compile scripts/deploy_ftps.py
+      - name: Publicar en cPanel
+        env:
+          FTPS_HOST: ${{ secrets.FTPS_HOST }}
+          FTPS_USER: ${{ secrets.FTPS_USER }}
+          FTPS_PASSWORD: ${{ secrets.FTPS_PASSWORD }}
+          FTPS_ROOT: ${{ vars.FTPS_ROOT }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$FTPS_HOST" || -z "$FTPS_USER" || -z "$FTPS_PASSWORD" ]]; then
+            echo "::warning::Publicación omitida. Configura los secretos FTPS_HOST, FTPS_USER y FTPS_PASSWORD."
+            exit 0
+          fi
+          python3 scripts/deploy_ftps.py
