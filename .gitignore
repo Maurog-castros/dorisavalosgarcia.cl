@@ -2,6 +2,8 @@
 .env
 .env.*
 password.hash
+password-reset.json
+password-reset.lock
 catalog.json
 catalog.lock
 visit-forward.txt

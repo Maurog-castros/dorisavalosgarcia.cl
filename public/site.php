@@ -24,12 +24,15 @@ function visitForwardEmail(): string {
     return validVisitEmail($value) && strcasecmp($value, VISIT_MAILBOX) !== 0 ? $value : '';
 }
 function saveVisitForwardEmail(string $email): bool {
+    return writePrivateFile('visit-forward.txt', $email);
+}
+function writePrivateFile(string $name, string $content): bool {
     $dir = dataDir();
     if (!is_dir($dir) || !is_writable($dir)) return false;
-    $file = tempnam($dir, 'visit-forward-');
+    $file = tempnam($dir, 'private-');
     if ($file === false) return false;
     try {
-        return file_put_contents($file,$email) === strlen($email) && rename($file,$dir.'/visit-forward.txt');
+        return chmod($file,0600) && file_put_contents($file,$content) === strlen($content) && rename($file,$dir.'/'.$name);
     } finally { if (is_file($file)) unlink($file); }
 }
 function rowsFrom($file): array {

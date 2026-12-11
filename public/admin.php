@@ -73,8 +73,10 @@ head('Administración · Doris Avalos G');
 <header class="top wrap"><a href="./">Volver al sitio</a><span>Administración privada</span></header><main class="wrap section admin"><h1>Administración</h1>
 <?php if ($error !== ''): ?><p class="alert" role="alert"><?=e($error)?></p><?php endif; ?>
 <?php if (!$authenticated): ?>
+<?php if (($_SESSION['password_changed'] ?? false) === true): unset($_SESSION['password_changed']); ?><p class="visit-notice" role="status">Contraseña actualizada. Ya puedes iniciar sesión.</p><?php endif; ?>
 <?php if ($hash === ''): ?><p>El acceso privado todavía no está configurado.</p><?php else: ?>
 <form method="post"><input type="hidden" name="csrf" value="<?=e($_SESSION['csrf'])?>"><input type="hidden" name="action" value="login"><label>Contraseña <input type="password" name="password" autocomplete="current-password" required maxlength="256"></label><button class="button">Entrar</button></form><?php endif; ?>
+<p><a href="recuperar.php">Olvidé mi contraseña</a></p>
 <?php else: ?>
 <form method="post" class="logout"><input type="hidden" name="csrf" value="<?=e($_SESSION['csrf'])?>"><input type="hidden" name="action" value="logout"><button class="button outline">Cerrar sesión</button></form>
 <?php if (isset($_GET['guardado'])): ?><p role="status">Ficha guardada.</p><?php endif; ?>

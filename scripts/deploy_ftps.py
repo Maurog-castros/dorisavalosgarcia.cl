@@ -13,7 +13,7 @@ PUBLIC = Path(__file__).resolve().parents[1] / "public"
 FILES = (
     "assets/logo.jpg", "assets/proyecto-1.jpg", "assets/proyecto-2.jpg",
     "assets/proyecto-3.jpg", "assets/proyecto-4.jpg", "style.css",
-    "site.php", "admin.php", "visita.php", "index.php", "index.html",
+    "site.php", "recuperar.php", "admin.php", "visita.php", "index.php", "index.html",
 )
 DOMAIN = "dorisavalosgarcia.cl"
 
