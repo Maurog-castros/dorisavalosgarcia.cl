@@ -4,9 +4,32 @@ require __DIR__.'/site.php';
 $records = array_values(array_filter(records(), fn($x) => $x['visible']));
 head('Doris Avalos G · Propiedades');
 ?>
-<header class="top wrap"><a class="brand" href="./"><img src="assets/logo.jpg" alt="Doris Avalos G · Propiedades"></a><details class="menu"><summary aria-label="Menú de navegación"><span aria-hidden="true">☰</span> Menú</summary><nav aria-label="Principal"><a href="#servicios">Servicios</a><a href="#proyectos">Propiedades</a><a href="<?=wa()?>">WhatsApp</a><a href="admin.php">Administración</a></nav></details></header>
-<main>
-<section class="hero"><div class="wrap hero-inner"><div><p class="eyebrow">Corretaje inmobiliario</p><h1>Tu próximo paso<br>empieza en casa.</h1><p class="intro">Compra, vende o arrienda con Doris Avalos G. Acompañamiento personal para encontrar una propiedad o gestionar la que ya tienes.</p><div class="actions"><a class="button" href="<?=wa('Hola Doris, quisiera consultar por tus servicios inmobiliarios.')?>">Hablar por WhatsApp</a><a class="button outline" href="#proyectos">Ver propiedades</a></div></div><div class="hero-image" aria-hidden="true"></div></div></section>
+<header class="top wrap home-header">
+    <a class="brand" href="./"><img src="assets/logo.jpg" alt="Doris Avalos G · Propiedades"></a>
+    <nav aria-label="Principal">
+        <a href="#proyectos">Propiedades</a>
+        <a href="#servicios">Servicios</a>
+        <a class="button" href="<?=wa()?>">WhatsApp</a>
+    </nav>
+</header>
+<main class="home">
+<section class="hero">
+    <div class="wrap hero-inner">
+        <div>
+            <p class="eyebrow">Corretaje inmobiliario</p>
+            <h1>Tu próximo paso empieza en casa.</h1>
+            <p class="intro">Compra, vende o arrienda con Doris Avalos G. Acompañamiento personal para encontrar una propiedad o gestionar la que ya tienes.</p>
+            <div class="actions">
+                <a class="button" href="#proyectos">Explorar propiedades</a>
+                <a class="button outline" href="<?=wa('Hola Doris, quisiera consultar por tus servicios inmobiliarios.')?>">Hablar por WhatsApp</a>
+            </div>
+        </div>
+        <figure class="home-feature">
+            <img src="assets/proyecto-1.jpg" alt="Fachada de Somma Inés de Suárez" fetchpriority="high">
+            <figcaption>Somma Inés de Suárez · Providencia <span>Foto: Greystar · Portal Inmobiliario</span></figcaption>
+        </figure>
+    </div>
+</section>
 <section class="wrap section" id="servicios"><p class="eyebrow">Para propietarios y quienes buscan hogar</p><h2>Servicios inmobiliarios</h2><div class="services">
 <?php foreach (['Compra y venta'=>'Orientación y acompañamiento durante la búsqueda, comercialización y coordinación de la operación.','Arriendos'=>'Publicación, coordinación de visitas y apoyo en la selección de arrendatarios.','Administración'=>'Seguimiento de arriendos y coordinación de las necesidades de la propiedad.','Gestión inmobiliaria'=>'Apoyo para evaluar alternativas y ordenar los próximos pasos de tu propiedad.'] as $title=>$copy): ?>
 <article><h3><?=e($title)?></h3><p><?=e($copy)?></p></article><?php endforeach; ?></div></section>
@@ -17,4 +40,8 @@ head('Doris Avalos G · Propiedades');
 <a href="<?=e($item['url'])?>" target="_blank" rel="noopener noreferrer">Ver en Portal Inmobiliario</a><p><a href="visita.php?propiedad=<?=rawurlencode($item['id'])?>">Solicitar visita</a></p><?php if (!$item['external']): ?><p><a href="<?=wa('Hola Doris, me interesa '.$item['title'].'.')?>">Consultar por WhatsApp</a></p><?php endif; ?></div></article><?php endforeach; ?>
 </div></div></section>
 <section class="wrap section contact" id="contacto"><h2>Conversemos sobre tu propiedad.</h2><a class="button" href="visita.php">Solicitar visita</a> <a class="button outline" href="<?=wa()?>">WhatsApp · +56 9 9978 7453</a></section>
-</main><footer><div class="wrap">Doris Avalos G · Propiedades</div></footer></body></html>
+</main>
+<footer class="home-footer"><div class="wrap">
+    <span>Doris Avalos G · Propiedades</span>
+    <a href="admin.php">Acceso administración</a>
+</div></footer></body></html>
