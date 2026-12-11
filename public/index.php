@@ -9,6 +9,7 @@ head('Doris Avalos G · Propiedades');
     <nav aria-label="Principal">
         <a href="#proyectos">Propiedades</a>
         <a href="#servicios">Servicios</a>
+        <a href="admin.php">Administración</a>
         <a class="button" href="<?=wa()?>">WhatsApp</a>
     </nav>
 </header>

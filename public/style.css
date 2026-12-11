@@ -51,3 +51,43 @@
 @media (max-width: 36rem) {
   .home .cards { grid-template-columns: 1fr; }
 }
+
+.home-header nav a:not(.button) { text-decoration: none; }
+.home-header nav a:not(.button):hover { text-decoration: underline; }
+.home .hero {
+  background: var(--plum);
+  color: var(--paper);
+}
+.home .hero .eyebrow { color: #efd28a; }
+.home .hero .button:not(.outline) { background: #efd28a; color: var(--ink); }
+.home .hero :focus-visible { outline-color: #efd28a; }
+.home-feature {
+  overflow: hidden;
+  background: #30172e;
+  border: 1px solid #ffffff35;
+  border-radius: .85rem;
+}
+.home-feature img { aspect-ratio: 16 / 10; border-radius: 0; }
+.home-feature figcaption { padding: .85rem 1rem; }
+.home-feature figcaption span { color: #e4d4df; }
+.home .services article {
+  background: #fffaf4;
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  padding: 1.25rem;
+}
+.home .services article p { color: var(--muted); }
+.home .card-body a[href^="visita.php"] {
+  padding: .6rem .95rem;
+  border-radius: .4rem;
+  background: var(--plum);
+  color: var(--paper);
+  text-decoration: none;
+}
+.admin-signin {
+  max-width: 32rem;
+  padding: clamp(1rem, 4vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: .85rem;
+  background: white;
+}

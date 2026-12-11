@@ -1,27 +1,28 @@
 <?php
 declare(strict_types=1);
 require __DIR__.'/site.php';
+require __DIR__.'/google-login.php';
 header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex, nofollow');
-siteSession();
+header('Referrer-Policy: no-referrer');
+session_name('DorisAdmin');
+siteSession('Lax', true);
 $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
-$hashFile = dataDir().'/password.hash';
-$hash = is_readable($hashFile) ? trim((string)file_get_contents($hashFile)) : '';
-$error = '';
-$authenticated = $hash !== '' && hash_equals(hash('sha256',$hash), $_SESSION['auth'] ?? '');
+$google = googleAdminConfig();
+$ready = googleAdminReady($google);
+$error = $_SESSION['google_error'] ?? '';
+unset($_SESSION['google_error']);
+$identity = $_SESSION['google_admin'] ?? [];
+$authenticated = $ready && ($identity['email'] ?? '') === GOOGLE_ADMIN_EMAIL
+    && ($identity['expires'] ?? 0) > time();
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && (isset($_GET['code']) || isset($_GET['state']))) {
+    googleAdminFinish($google);
+}
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!is_string($_POST['csrf'] ?? null) || !hash_equals($_SESSION['csrf'], $_POST['csrf'])) { http_response_code(403); exit('Solicitud inválida.'); }
     $action = $_POST['action'] ?? '';
-    if ($action === 'login') {
-        $pass = $_POST['password'] ?? '';
-        if ($hash !== '' && is_string($pass) && strlen($pass) <= 256 && password_verify($pass,$hash)) {
-            session_regenerate_id(true);
-            $_SESSION['auth'] = hash('sha256',$hash);
-            $_SESSION['csrf'] = bin2hex(random_bytes(32));
-            header('Location: admin.php',true,303); exit;
-        }
-        usleep(450000);
-        $error = 'No se pudo iniciar sesión.';
+    if ($action === 'google' && $ready && !$authenticated) {
+        googleAdminStart($google);
     } elseif (!$authenticated) {
         http_response_code(403); exit('Acceso privado.');
     } elseif ($action === 'logout') {
@@ -73,10 +74,16 @@ head('Administración · Doris Avalos G');
 <header class="top wrap"><a href="./">Volver al sitio</a><span>Administración privada</span></header><main class="wrap section admin"><h1>Administración</h1>
 <?php if ($error !== ''): ?><p class="alert" role="alert"><?=e($error)?></p><?php endif; ?>
 <?php if (!$authenticated): ?>
-<?php if (($_SESSION['password_changed'] ?? false) === true): unset($_SESSION['password_changed']); ?><p class="visit-notice" role="status">Contraseña actualizada. Ya puedes iniciar sesión.</p><?php endif; ?>
-<?php if ($hash === ''): ?><p>El acceso privado todavía no está configurado.</p><?php else: ?>
-<form method="post"><input type="hidden" name="csrf" value="<?=e($_SESSION['csrf'])?>"><input type="hidden" name="action" value="login"><label>Contraseña <input type="password" name="password" autocomplete="current-password" required maxlength="256"></label><button class="button">Entrar</button></form><?php endif; ?>
-<p><a href="recuperar.php">Olvidé mi contraseña</a></p>
+<section class="admin-signin">
+<p>Accede al catálogo y a la configuración de visitas con tu cuenta de Google autorizada.</p>
+<?php if ($ready): ?>
+<form method="post">
+    <input type="hidden" name="csrf" value="<?=e($_SESSION['csrf'])?>">
+    <input type="hidden" name="action" value="google">
+    <button class="button">Continuar con Google</button>
+</form>
+<?php else: ?><p>El acceso con Google está pendiente de configuración.</p><?php endif; ?>
+</section>
 <?php else: ?>
 <form method="post" class="logout"><input type="hidden" name="csrf" value="<?=e($_SESSION['csrf'])?>"><input type="hidden" name="action" value="logout"><button class="button outline">Cerrar sesión</button></form>
 <?php if (isset($_GET['guardado'])): ?><p role="status">Ficha guardada.</p><?php endif; ?>

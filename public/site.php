@@ -8,8 +8,8 @@ function e(string $s): string { return htmlspecialchars($s, ENT_QUOTES | ENT_SUB
 function wa(string $message = ''): string { return 'https://wa.me/56999787453'.($message === '' ? '' : '?text='.rawurlencode($message)); }
 function dataDir(): string { return getenv('DORIS_DATA_DIR') ?: dirname(__DIR__).'/doris-private'; }
 const VISIT_MAILBOX = 'administracion@dorisavalosgarcia.cl';
-function siteSession(): void {
-    session_start(['cookie_httponly'=>true,'cookie_secure'=>isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off','cookie_samesite'=>'Strict','use_strict_mode'=>true]);
+function siteSession(string $sameSite = 'Strict', bool $forceSecure = false): void {
+    session_start(['cookie_httponly'=>true,'cookie_secure'=>$forceSecure || (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),'cookie_samesite'=>$sameSite,'use_strict_mode'=>true]);
 }
 function postText(string $key): string {
     $value = $_POST[$key] ?? '';
