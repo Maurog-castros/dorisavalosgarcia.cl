@@ -7,6 +7,31 @@ header("Content-Security-Policy: default-src 'self'; img-src 'self'; frame-ances
 function e(string $s): string { return htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 function wa(string $message = ''): string { return 'https://wa.me/56999787453'.($message === '' ? '' : '?text='.rawurlencode($message)); }
 function dataDir(): string { return getenv('DORIS_DATA_DIR') ?: dirname(__DIR__).'/doris-private'; }
+const VISIT_MAILBOX = 'administracion@dorisavalosgarcia.cl';
+function siteSession(): void {
+    session_start(['cookie_httponly'=>true,'cookie_secure'=>isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off','cookie_samesite'=>'Strict','use_strict_mode'=>true]);
+}
+function postText(string $key): string {
+    $value = $_POST[$key] ?? '';
+    return is_string($value) ? trim($value) : '';
+}
+function validVisitEmail(string $email): bool {
+    return strlen($email) <= 254 && !preg_match('/[\r\n,;]/', $email) && filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
+}
+function visitForwardEmail(): string {
+    $path = dataDir().'/visit-forward.txt';
+    $value = is_readable($path) ? trim((string)file_get_contents($path)) : '';
+    return validVisitEmail($value) && strcasecmp($value, VISIT_MAILBOX) !== 0 ? $value : '';
+}
+function saveVisitForwardEmail(string $email): bool {
+    $dir = dataDir();
+    if (!is_dir($dir) || !is_writable($dir)) return false;
+    $file = tempnam($dir, 'visit-forward-');
+    if ($file === false) return false;
+    try {
+        return file_put_contents($file,$email) === strlen($email) && rename($file,$dir.'/visit-forward.txt');
+    } finally { if (is_file($file)) unlink($file); }
+}
 function rowsFrom($file): array {
     $raw = stream_get_contents($file);
     return $raw === '' ? seed() : json_decode($raw, true, 512, JSON_THROW_ON_ERROR);

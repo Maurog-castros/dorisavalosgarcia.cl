@@ -14,7 +14,7 @@ head('Doris Avalos G · Propiedades');
 <?php foreach ($records as $item): ?><article class="card">
 <?php if (!empty($item['image'])): ?><img src="<?=e($item['image'])?>" alt="<?=e($item['title'])?>" width="308" height="308" loading="lazy"><?php endif; ?>
 <div class="card-body"><p class="eyebrow"><?= $item['external'] ? 'Proyecto de terceros' : 'Cartera de Doris' ?></p><h3><?=e($item['title'])?></h3><p><?=e($item['area'])?> · <?=e($item['operation'])?></p><?php if ($item['details'] !== ''): ?><p><?=e($item['details'])?></p><?php endif; ?><?php if (!empty($item['image']) && $item['external']): ?><p class="eyebrow">Foto: Greystar · Portal Inmobiliario</p><?php endif; ?>
-<a href="<?=e($item['url'])?>" target="_blank" rel="noopener noreferrer">Ver en Portal Inmobiliario</a><?php if (!$item['external']): ?><p><a href="<?=wa('Hola Doris, me interesa '.$item['title'].'.')?>">Consultar por WhatsApp</a></p><?php endif; ?></div></article><?php endforeach; ?>
+<a href="<?=e($item['url'])?>" target="_blank" rel="noopener noreferrer">Ver en Portal Inmobiliario</a><p><a href="visita.php?propiedad=<?=rawurlencode($item['id'])?>">Solicitar visita</a></p><?php if (!$item['external']): ?><p><a href="<?=wa('Hola Doris, me interesa '.$item['title'].'.')?>">Consultar por WhatsApp</a></p><?php endif; ?></div></article><?php endforeach; ?>
 </div></div></section>
-<section class="wrap section contact" id="contacto"><h2>Conversemos sobre tu propiedad.</h2><a class="button" href="<?=wa()?>">WhatsApp · +56 9 9978 7453</a></section>
+<section class="wrap section contact" id="contacto"><h2>Conversemos sobre tu propiedad.</h2><a class="button" href="visita.php">Solicitar visita</a> <a class="button outline" href="<?=wa()?>">WhatsApp · +56 9 9978 7453</a></section>
 </main><footer><div class="wrap">Doris Avalos G · Propiedades</div></footer></body></html>

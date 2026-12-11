@@ -4,6 +4,7 @@
 password.hash
 catalog.json
 catalog.lock
+visit-forward.txt
 *.key
 *.pem
 __pycache__/

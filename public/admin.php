@@ -3,7 +3,7 @@ declare(strict_types=1);
 require __DIR__.'/site.php';
 header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex, nofollow');
-session_start(['cookie_httponly'=>true,'cookie_secure'=>isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off','cookie_samesite'=>'Strict','use_strict_mode'=>true]);
+siteSession();
 $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
 $hashFile = dataDir().'/password.hash';
 $hash = is_readable($hashFile) ? trim((string)file_get_contents($hashFile)) : '';
@@ -26,6 +26,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         http_response_code(403); exit('Acceso privado.');
     } elseif ($action === 'logout') {
         $_SESSION = []; session_destroy(); header('Location: admin.php',true,303); exit;
+    } elseif ($action === 'save_visit_forward') {
+        $forward = postText('visit_forward');
+        if (!is_string($_POST['visit_forward'] ?? null) || ($forward !== '' && !validVisitEmail($forward))) {
+            $error = 'Ingresa un correo de copia válido o deja el campo vacío.';
+        } elseif (!saveVisitForwardEmail(strcasecmp($forward,VISIT_MAILBOX) === 0 ? '' : $forward)) {
+            $error = 'No se pudo guardar el correo de copia.';
+        } else {
+            $_SESSION['visit_forward_saved'] = true;
+            header('Location: admin.php#correo-visitas',true,303); exit;
+        }
     } elseif ($action === 'save') {
         $fields = [];
         foreach (['id','title','area','details','url','operation'] as $field) {
@@ -53,6 +63,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 $rows = $authenticated ? records() : [];
+$forwardSaved = ($_SESSION['visit_forward_saved'] ?? false) === true;
+unset($_SESSION['visit_forward_saved']);
 $selected = ['id'=>'','title'=>'','area'=>'','details'=>'','url'=>'','operation'=>'Arriendo','visible'=>false];
 foreach ($rows as $record) if ($record['id'] === ($_GET['editar'] ?? null)) $selected = $record;
 if ($error !== '' && isset($fields)) $selected = array_replace($selected,$fields,['visible'=>isset($_POST['visible'])]);
@@ -66,6 +78,17 @@ head('Administración · Doris Avalos G');
 <?php else: ?>
 <form method="post" class="logout"><input type="hidden" name="csrf" value="<?=e($_SESSION['csrf'])?>"><input type="hidden" name="action" value="logout"><button class="button outline">Cerrar sesión</button></form>
 <?php if (isset($_GET['guardado'])): ?><p role="status">Ficha guardada.</p><?php endif; ?>
+<section class="visit-settings" id="correo-visitas">
+<h2>Correo de solicitudes</h2>
+<p>Las solicitudes siempre llegan a <?=e(VISIT_MAILBOX)?>. Puedes enviar una copia a otro correo.</p>
+<?php if ($forwardSaved): ?><p role="status">Correo de copia actualizado.</p><?php endif; ?>
+<form method="post" action="admin.php#correo-visitas">
+<input type="hidden" name="csrf" value="<?=e($_SESSION['csrf'])?>">
+<input type="hidden" name="action" value="save_visit_forward">
+<label for="visit-forward">Correo de copia (opcional)
+<input id="visit-forward" type="email" name="visit_forward" maxlength="254" value="<?=e($forward ?? visitForwardEmail())?>"></label>
+<button class="button" type="submit">Guardar correo</button>
+</form></section>
 <div class="admin-grid"><section><h2>Catálogo</h2><a href="admin.php">Agregar ficha</a><ul class="records">
 <?php foreach ($rows as $row): ?><li><a href="?editar=<?=e($row['id'])?>"><?=e($row['title'])?></a><span><?= $row['visible'] ? 'Pública' : 'Borrador' ?> · <?= $row['external'] ? 'Terceros' : 'Cartera de Doris' ?></span></li><?php endforeach; ?></ul></section>
 <section><h2><?= $selected['id'] === '' ? 'Agregar propiedad' : 'Editar ficha' ?></h2><form method="post" action="admin.php">

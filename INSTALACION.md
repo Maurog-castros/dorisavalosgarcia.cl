@@ -8,3 +8,5 @@ Requiere PHP 8.1+ con sesiones y permiso de escritura sobre el directorio privad
 4. Abre el sitio por HTTPS. Comprueba las cuatro fichas, WhatsApp y el acceso privado. Crea una ficha como borrador, publícala y vuelve a ocultarla para probar el flujo.
 
 El panel permite pegar enlaces HTTPS de Portal Inmobiliario y editar los datos de cada ficha. Las imágenes de los cuatro proyectos iniciales se incluyen en el paquete. No hay importación automática de avisos ni dependencia de un servicio externo para guardar el catálogo.
+
+Para las visitas, verifica que `administracion@dorisavalosgarcia.cl` exista y que cPanel acepte el envío local desde PHP. La sección «Correo de solicitudes» del panel permite agregar o quitar un destinatario de copia oculta. La configuración se guarda en `doris-private/visit-forward.txt`, fuera del sitio público y de Git. Prueba la recepción en ambos buzones después de publicar.
